@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>Pulse Grid Monitor</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="lock-screen" class="lock-wrap hidden">
+    <div class="lock-card">
+      <div class="lock-icon">🔒</div>
+      <h1>Pulse Grid Monitor</h1>
+      <p class="muted">端到端加密监控看板 · 仅凭本地密钥在浏览器内存中解密</p>
+      <form id="unlock-form">
+        <input id="key-input" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴访问密钥..." />
+        <button type="submit" class="btn-primary">解锁面板</button>
+      </form>
+      <div id="lock-error" class="err-msg hidden"></div>
+    </div>
+  </div>
+
+  <main id="app" class="container hidden">
+    <header class="topbar">
+      <div>
+        <div class="title-row">
+          <h1>算力拉满实时监控</h1>
+          <span id="freshness-pill" class="pill pill-muted">加载中</span>
+        </div>
+        <div id="sync-meta" class="submeta">--</div>
+      </div>
+      <div class="top-actions">
+        <button id="refresh-btn" class="icon-btn" title="刷新数据">↻</button>
+        <button id="lock-btn" class="icon-btn" title="锁定并清除本地缓存密钥">🔒</button>
+      </div>
+    </header>
+
+    <!-- Hero Saturation Card -->
+    <section class="card hero-card">
+      <div class="hero-left">
+        <div class="ring-box">
+          <svg viewBox="0 0 120 120" class="ring-svg">
+            <circle class="ring-bg" cx="60" cy="60" r="50" />
+            <circle id="hero-ring" class="ring-fg" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+          </svg>
+          <div class="ring-center">
+            <div id="hero-pct" class="ring-val">--%</div>
+            <div class="ring-lbl">总拉满度</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div id="hero-verdict" class="hero-verdict">--</div>
+        <div id="hero-stats" class="hero-grid"></div>
+        <div id="safety-banner" class="safety-banner"></div>
+      </div>
+    </section>
+
+    <!-- Priority 1: T10 Pool -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>① T10 算力池拉满监控</h2>
+          <div id="t10-sub" class="submeta">--</div>
+        </div>
+        <span id="t10-badge" class="pill">--</span>
+      </div>
+      <div id="t10-tiers" class="tier-grid"></div>
+      <div id="t10-metrics" class="kv-row"></div>
+      <div class="spark-wrap">
+        <div class="spark-head">
+          <span>24h T10 活跃利用率 / 空闲卡数趋势</span>
+          <span id="t10-spark-meta" class="muted">--</span>
+        </div>
+        <div id="t10-spark" class="spark-box"></div>
+      </div>
+      <div id="t10-recent" class="recent-list"></div>
+    </section>
+
+    <!-- Priority 2: H200 W3 Pool -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>② H200 旗舰池 (W3 闲时复用监控)</h2>
+          <div id="h200-sub" class="submeta">--</div>
+        </div>
+        <span id="h200-badge" class="pill">--</span>
+      </div>
+      <div id="h200-banner" class="notice-bar"></div>
+      <div id="h200-gpus" class="gpu-grid-8"></div>
+      <div id="h200-metrics" class="kv-row"></div>
+      <div class="spark-wrap">
+        <div class="spark-head">
+          <span>24h W3 8×H200 平均算力利用率趋势</span>
+          <span id="h200-spark-meta" class="muted">--</span>
+        </div>
+        <div id="h200-spark" class="spark-box"></div>
+      </div>
+    </section>
+
+    <!-- Priority 3 & 4: A800 + Colab side-by-side on desktop, stacked on mobile -->
+    <div class="two-col">
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>③ A800 SLURM 池</h2>
+            <div id="a800-sub" class="submeta">--</div>
+          </div>
+          <span id="a800-badge" class="pill">--</span>
+        </div>
+        <div id="a800-metrics" class="kv-row"></div>
+        <div id="a800-jobs" class="recent-list"></div>
+        <div class="spark-wrap">
+          <div class="spark-head">
+            <span>24h A800 在跑卡数趋势</span>
+            <span id="a800-spark-meta" class="muted">--</span>
+          </div>
+          <div id="a800-spark" class="spark-box"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>④ Colab 高 ROI 池</h2>
+            <div id="colab-sub" class="submeta">--</div>
+          </div>
+          <span id="colab-badge" class="pill">--</span>
+        </div>
+        <div id="colab-metrics" class="kv-row"></div>
+        <div id="colab-window" class="notice-bar"></div>
+        <div class="spark-wrap">
+          <div class="spark-head">
+            <span>24h Colab 算力消耗率 (CU/hr)</span>
+            <span id="colab-spark-meta" class="muted">--</span>
+          </div>
+          <div id="colab-spark" class="spark-box"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Priority 5: Asset Hub Overall Health -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>⑤ 个人资产总健康概览</h2>
+          <div id="hub-sub" class="submeta">--</div>
+        </div>
+        <span id="hub-badge" class="pill">--</span>
+      </div>
+      <div id="hub-grid" class="health-grid"></div>
+    </section>
+
+    <footer class="foot">
+      <span>AES-256-GCM 端到端加密 · 纯只读脱敏遥测 · 每 10 分钟静默自动同步</span>
+    </footer>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
